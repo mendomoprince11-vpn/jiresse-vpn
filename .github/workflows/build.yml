@@ -46,11 +46,10 @@ jobs:
           name: Jiresse VPN v1.2
           files: app/build/outputs/apk/debug/app-debug.apk
           body: |
-            Adds real WireGuard tunnels using the official WireGuard tunnel library.
-            Paste and save a WireGuard config, then allow the Android VPN permission to connect.
-            Config text is encrypted with Android Keystore while stored on this device.
+            Interface redesignée en français avec thème bleu nuit et accents cyan.
+            Le moteur WireGuard officiel reste intégré ; les configurations enregistrées sont chiffrées sur l'appareil.
+            Android 7.0 (API 24) minimum, APK universel.
 
-            The APK supports Android 7.0 (API 24) and newer and is universal.
-            If upgrading from a previous debug APK, uninstall it first because CI debug signing keys can differ between builds.
+            Pour remplacer un ancien APK debug, désinstallez-le d'abord : la signature debug CI peut varier entre les builds.
           overwrite_files: true
           fail_on_unmatched_files: true

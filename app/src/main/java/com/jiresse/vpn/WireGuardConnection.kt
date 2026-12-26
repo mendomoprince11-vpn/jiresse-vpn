@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.wireguard.android.backend.BackendException
 import com.wireguard.android.backend.GoBackend
 import com.wireguard.android.backend.Tunnel
+import com.wireguard.config.BadConfigException
 import com.wireguard.config.Config
 import java.io.BufferedReader
 import java.io.StringReader
@@ -19,7 +20,7 @@ object WireGuardConnection {
         private set
     var isBusy by mutableStateOf(false)
         private set
-    var statusMessage by mutableStateOf("Paste your full WireGuard config, then save it.")
+    var statusMessage by mutableStateOf("Collez votre configuration WireGuard pour commencer.")
         private set
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -32,7 +33,7 @@ object WireGuardConnection {
             mainHandler.post {
                 isConnected = newState == Tunnel.State.UP
                 if (!isBusy) {
-                    statusMessage = if (isConnected) "Connected" else "Disconnected"
+                    statusMessage = if (isConnected) "Protection active." else "Protection inactive."
                 }
             }
         }
@@ -43,16 +44,16 @@ object WireGuardConnection {
             return
         }
         isBusy = true
-        statusMessage = "Connecting..."
+        statusMessage = "Connexion en cours…"
         executor.execute {
             try {
                 val config = Config.parse(BufferedReader(StringReader(configText)))
                 val activeBackend = backend ?: GoBackend(context.applicationContext).also { backend = it }
                 val state = activeBackend.setState(tunnel, Tunnel.State.UP, config)
                 if (state != Tunnel.State.UP) {
-                    throw IllegalStateException("WireGuard did not start the tunnel.")
+                    throw IllegalStateException("WireGuard n’a pas démarré le tunnel.")
                 }
-                updateState(connected = true, busy = false, message = "Connected")
+                updateState(connected = true, busy = false, message = "Protection active.")
             } catch (exception: Exception) {
                 val stillConnected = backend?.getState(tunnel) == Tunnel.State.UP
                 updateState(
@@ -69,17 +70,17 @@ object WireGuardConnection {
             return
         }
         isBusy = true
-        statusMessage = "Disconnecting..."
+        statusMessage = "Déconnexion en cours…"
         executor.execute {
             try {
                 backend?.setState(tunnel, Tunnel.State.DOWN, null)
-                updateState(connected = false, busy = false, message = "Disconnected")
+                updateState(connected = false, busy = false, message = "Protection inactive.")
             } catch (exception: Exception) {
                 val stillConnected = backend?.getState(tunnel) == Tunnel.State.UP
                 updateState(
                     connected = stillConnected,
                     busy = false,
-                    message = "Could not disconnect: ${exception.message ?: "Try again."}"
+                    message = "Déconnexion impossible. Vérifiez l’état du VPN puis réessayez."
                 )
             }
         }
@@ -101,19 +102,22 @@ object WireGuardConnection {
         when (exception) {
             is BackendException -> when (exception.reason) {
                 BackendException.Reason.VPN_NOT_AUTHORIZED ->
-                    "VPN permission was not granted. Tap Connect and allow it."
+                    "Autorisation VPN refusée. Appuyez sur « Se connecter » puis autorisez l’accès."
                 BackendException.Reason.DNS_RESOLUTION_FAILURE ->
-                    "Could not find the VPN server. Check the endpoint and internet connection."
+                    "Serveur VPN introuvable. Vérifiez le point de terminaison et votre connexion Internet."
                 BackendException.Reason.UNABLE_TO_START_VPN ->
-                    "Android could not start the VPN service."
+                    "Android n’a pas pu démarrer le service VPN."
                 BackendException.Reason.TUN_CREATION_ERROR ->
-                    "Android could not create the VPN connection."
+                    "Android n’a pas pu créer la connexion VPN."
                 BackendException.Reason.GO_ACTIVATION_ERROR_CODE ->
-                    "The WireGuard engine could not start the tunnel."
+                    "Le moteur WireGuard n’a pas pu démarrer le tunnel."
                 BackendException.Reason.TUNNEL_MISSING_CONFIG ->
-                    "No WireGuard config was provided."
-                else -> "Could not start WireGuard: ${exception.reason.name.lowercase()}."
+                    "Configuration WireGuard manquante."
+                else -> "Le moteur WireGuard a rencontré une erreur. Vérifiez la configuration."
             }
-            else -> "Could not connect: ${exception.message ?: "Check the config and try again."}"
+            is BadConfigException ->
+                "Erreur de configuration WireGuard. Vérifiez les paramètres saisis."
+            else ->
+                "Connexion impossible : ${exception.message ?: "vérifiez la configuration puis réessayez."}"
         }
 }
