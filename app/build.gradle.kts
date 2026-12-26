@@ -8,6 +8,12 @@ android {
     namespace = "com.jiresse.vpn"
     compileSdk = 35
 
+    splits {
+        abi {
+            isEnable = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -15,10 +21,10 @@ android {
 
     defaultConfig {
         applicationId = "com.jiresse.vpn"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildFeatures {

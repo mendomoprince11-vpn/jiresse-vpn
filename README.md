@@ -18,5 +18,6 @@ Build the debug APK with the Gradle wrapper:
 ```
 
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. GitHub
-Actions builds this APK on every push and uploads it as the
-`jiresse-vpn-debug-apk` artifact.
+Actions builds a universal APK (without ABI splits) on every push and uploads
+it as the `jiresse-vpn-debug-apk` artifact. This release supports Android 7.0
+(API 24) and newer, and builds against and targets SDK 35.
