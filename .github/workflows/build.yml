@@ -42,8 +42,15 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
-          name: Jiresse VPN v1.1
+          tag_name: v1.2
+          name: Jiresse VPN v1.2
           files: app/build/outputs/apk/debug/app-debug.apk
+          body: |
+            Adds real WireGuard tunnels using the official WireGuard tunnel library.
+            Paste and save a WireGuard config, then allow the Android VPN permission to connect.
+            Config text is encrypted with Android Keystore while stored on this device.
+
+            The APK supports Android 7.0 (API 24) and newer and is universal.
+            If upgrading from a previous debug APK, uninstall it first because CI debug signing keys can differ between builds.
           overwrite_files: true
           fail_on_unmatched_files: true

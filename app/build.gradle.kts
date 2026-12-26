@@ -23,8 +23,8 @@ android {
         applicationId = "com.jiresse.vpn"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     buildFeatures {
@@ -43,6 +43,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("com.wireguard.android:tunnel:1.0.20260102")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
